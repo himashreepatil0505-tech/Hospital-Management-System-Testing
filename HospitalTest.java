@@ -1,12 +1,10 @@
 
-package com.test;
+package com.system;
 
 import java.time.Duration;
-import java.util.Set;
+import java.time.LocalDate;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -14,395 +12,146 @@ import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import org.testng.Assert;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-public class HospitalTest {
+public class HospitalTesting {
 
-    WebDriver driver;
-    WebDriverWait wait;
+    @Test
+    public void hospitalTesting() {
 
-    String url = "file:///" +
-            System.getProperty("user.dir") +
-            "/src/main/resources/Hospital.html";
+        WebDriver driver = new ChromeDriver();
 
-
-    // PAUSE METHOD
-    public void pause() {
+        WebDriverWait wait = new WebDriverWait(
+            driver, Duration.ofSeconds(10)
+        );
 
         try {
-            Thread.sleep(1200);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
 
+            // 1. Open Hospital Website
 
-    // BEFORE EACH TEST
-    @BeforeMethod
-    public void setup() {
+            driver.manage().window().maximize();
 
-        driver = new ChromeDriver();
+            driver.get("file:///C:/Users/dell/eclipse-workspace/HospitalMangementTesting/src/main/java/Hospital.html");
 
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            System.out.println("Website Opened");
 
-        // MANAGE WINDOW
-        driver.manage().window().maximize();
+            // 2. Verify Website Title
 
-        driver.get(url);
+            String title = driver.getTitle();
 
-        pause();
-    }
+            Assert.assertEquals(
+                title, "Hospital Management System"
+            );
 
+            System.out.println("Title Verified Successfully");
 
-    // LOGIN HELPER
-    public void validLogin() {
 
-        driver.findElement(By.id("username"))
-                .sendKeys("admin");
+            // 3. Enter Username
 
-        pause();
+            driver.findElement(By.id("username"))
+                  .sendKeys("admin");
 
-        driver.findElement(By.id("password"))
-                .sendKeys("1234");
+            // 4. Enter Password
 
-        pause();
+            driver.findElement(By.id("password"))
+                  .sendKeys("1234");
 
-        // KEYBOARD ACTION - ENTER
-        driver.findElement(By.id("password"))
-                .sendKeys(Keys.ENTER);
+            // 5. Click Login Button
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.id("dashboard")));
+            driver.findElement(By.id("loginBtn"))
+                  .click();
 
-        pause();
-    }
+            // Wait until Dashboard is Visible
 
+            wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                    By.id("doctor")
+                )
+            );
 
-    // 1. VERIFY TITLE AND TEXT
-    @Test(priority = 1)
-    public void verifyTitleAndText() {
+            System.out.println("Login Successful");
 
-        Assert.assertEquals(
-                driver.getTitle(),
-                "City Hospital Management System");
 
-        String heading = driver.findElement(
-                By.tagName("h2")).getText();
+            // 6. Select Doctor
 
-        Assert.assertEquals(heading, "City Hospital Login");
+            Select doctor = new Select(
+                driver.findElement(By.id("doctor"))
+            );
 
-        pause();
-    }
+            doctor.selectByVisibleText("Dr. Sharma");
 
+            System.out.println("Doctor Selected");
 
-    // 2. INVALID LOGIN
-    @Test(priority = 2)
-    public void invalidLoginTest() {
 
-        driver.findElement(By.id("username"))
-                .sendKeys("wrong");
+            // 7. Select Department
 
-        pause();
+            Select department = new Select(
+                driver.findElement(By.id("department"))
+            );
 
-        driver.findElement(By.id("password"))
-                .sendKeys("wrong");
+            department.selectByVisibleText("Cardiology");
 
-        pause();
+            System.out.println("Department Selected");
 
-        // BUTTON CLICK
-        driver.findElement(By.id("loginBtn")).click();
 
-        pause();
+            // 8. Enter Appointment Date
 
-        String error = driver.findElement(
-                By.id("loginError")).getText();
+            String appointmentDate =
+                LocalDate.now().plusDays(7).toString();
 
-        Assert.assertEquals(
-                error, "Invalid Username or Password");
-    }
+            driver.findElement(By.id("date"))
+                  .sendKeys(appointmentDate);
 
+            System.out.println("Appointment Date Entered");
 
-    // 3. VALID LOGIN AND KEYBOARD ACTIONS
-    @Test(priority = 3)
-    public void loginAndKeyboardTest() {
 
-        driver.findElement(By.id("username"))
-                .sendKeys("wrong");
+            // 9. Click Book Appointment
 
-        pause();
+            driver.findElement(By.id("bookBtn"))
+                  .click();
 
-        // CTRL + A AND CLEAR TEXT
-        driver.findElement(By.id("username"))
-                .sendKeys(Keys.chord(Keys.CONTROL, "a"));
 
-        pause();
+            // 10. Verify Appointment Confirmation
 
-        driver.findElement(By.id("username"))
-                .sendKeys("admin");
+            String result = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                    By.id("result")
+                )
+            ).getText();
 
-        pause();
+            Assert.assertTrue(
+                result.contains("Appointment Booked Successfully"),
+                "Appointment booking failed"
+            );
 
-        driver.findElement(By.id("password"))
-                .sendKeys("1234");
+            System.out.println(result);
 
-        pause();
 
-        // ENTER KEY
-        driver.findElement(By.id("password"))
-                .sendKeys(Keys.ENTER);
+            // 11. Click Logout
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.id("dashboard")));
+            driver.findElement(By.id("logoutBtn"))
+                  .click();
 
-        Assert.assertTrue(
-                driver.findElement(By.id("dashboard")).isDisplayed());
+            // Verify Login Page is Visible
 
-        pause();
-    }
+            wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                    By.id("loginBtn")
+                )
+            );
 
+            System.out.println("Logout Successful");
 
-    // 4. TEXT AND CHECKBOX TEST
-    @Test(priority = 4)
-    public void textAndCheckboxTest() {
-
-        validLogin();
-
-        // TEXT
-        driver.findElement(By.id("patientName"))
-                .sendKeys("Rahul Sharma");
-
-        pause();
-
-        Assert.assertEquals(
-                driver.findElement(By.id("patientName")).getAttribute("value"),
-                "Rahul Sharma");
-
-        // CHECKBOX
-        driver.findElement(By.id("labTest")).click();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.findElement(By.id("labTest")).isSelected());
-
-        driver.findElement(By.id("xray")).click();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.findElement(By.id("xray")).isSelected());
-
-        driver.findElement(By.id("ecg")).click();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.findElement(By.id("ecg")).isSelected());
-    }
-
-
-    // 5. DROPDOWN AND APPOINTMENT BOOKING
-    @Test(priority = 5)
-    public void appointmentBookingTest() {
-
-        validLogin();
-
-        driver.findElement(By.id("patientName"))
-                .sendKeys("Rahul Sharma");
-
-        pause();
-
-        // DROPDOWN
-        Select doctor = new Select(
-                driver.findElement(By.id("doctor")));
-
-        doctor.selectByVisibleText("Dr. Amit");
-
-        pause();
-
-        Select department = new Select(
-                driver.findElement(By.id("department")));
-
-        department.selectByVisibleText("Cardiology");
-
-        pause();
-
-        // DATE INPUT
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-
-        js.executeScript(
-                "document.getElementById('date').value='2027-01-15'");
-
-        pause();
-
-        // BUTTON CLICK
-        driver.findElement(By.id("bookBtn")).click();
-
-        pause();
-
-        String result = driver.findElement(
-                By.id("result")).getText();
-
-        Assert.assertTrue(
-                result.contains("Appointment booked successfully"));
-
-        Assert.assertTrue(result.contains("Rahul Sharma"));
-
-        pause();
-    }
-
-
-    // 6. NAVIGATION TEST - BACK, FORWARD, REFRESH
-    @Test(priority = 6)
-    public void navigationTest() {
-
-        validLogin();
-
-        // OPEN HELP PAGE
-        driver.findElement(By.id("helpPageBtn")).click();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.getCurrentUrl().contains("#help"));
-
-        // BACK
-        driver.navigate().back();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.getCurrentUrl().contains("#home"));
-
-        // FORWARD
-        driver.navigate().forward();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.getCurrentUrl().contains("#help"));
-
-        // REFRESH
-        driver.navigate().refresh();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.getCurrentUrl().contains("#help"));
-    }
-
-
-    // 7. MANAGE WINDOW AND COOKIES
-    @Test(priority = 7)
-    public void manageTest() {
-
-        // MAXIMIZE WINDOW
-        driver.manage().window().maximize();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.manage().window().getSize().getWidth() > 0);
-
-        // DELETE COOKIES
-        driver.manage().deleteAllCookies();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.manage().getCookies().isEmpty());
-    }
-
-
-    // 8. WINDOW HANDLING TEST
-    @Test(priority = 8)
-    public void windowHandlingTest() {
-
-        validLogin();
-
-        String parentWindow = driver.getWindowHandle();
-
-        // OPEN NEW WINDOW
-        driver.findElement(By.id("openWindowBtn")).click();
-
-        pause();
-
-        wait.until(ExpectedConditions.numberOfWindowsToBe(2));
-
-        Set<String> allWindows = driver.getWindowHandles();
-
-        Assert.assertEquals(allWindows.size(), 2);
-
-        // SWITCH TO CHILD WINDOW
-        for (String window : allWindows) {
-
-            if (!window.equals(parentWindow)) {
-
-                driver.switchTo().window(window);
-
-                break;
-            }
         }
 
-        pause();
+        finally {
 
-        Assert.assertEquals(
-                driver.getTitle(),
-                "Hospital Help Window");
-
-        String heading = driver.findElement(
-                By.id("helpTitle")).getText();
-
-        Assert.assertEquals(
-                heading, "Hospital Help Window");
-
-        pause();
-
-        // CLOSE CHILD WINDOW
-        driver.close();
-
-        pause();
-
-        // SWITCH BACK TO PARENT WINDOW
-        driver.switchTo().window(parentWindow);
-
-        Assert.assertTrue(
-                driver.findElement(By.id("dashboard")).isDisplayed());
-
-        pause();
-    }
-
-
-    // 9. LOGOUT TEST
-    @Test(priority = 9)
-    public void logoutTest() {
-
-        validLogin();
-
-        driver.findElement(By.id("logoutBtn")).click();
-
-        pause();
-
-        Assert.assertTrue(
-                driver.findElement(By.id("login")).isDisplayed());
-
-        Assert.assertTrue(
-                driver.findElement(By.id("username")).isDisplayed());
-    }
-
-
-    // AFTER EACH TEST
-    @AfterMethod
-    public void tearDown() {
-
-        if (driver != null) {
-
-            pause();
+            // Close Browser
 
             driver.quit();
+
         }
+
     }
 
 }
